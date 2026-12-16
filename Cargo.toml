@@ -26,6 +26,11 @@ path = "src/bin/oasis-updater.rs"
 name = "oasis-linux"
 path = "src/bin/oasis-linux.rs"
 
+# Diagnostik audio Linux (Fase 5): decode AAC -> PCM, device, SetOutput.
+[[bin]]
+name = "oasis-audio-check"
+path = "src/bin/oasis-audio-check.rs"
+
 # GUI native Linux (Fase 4): GTK4 + libadwaita di atas Frontend.
 # Feature-gated agar build default tetap jalan tanpa paket GTK.
 [[bin]]

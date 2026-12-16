@@ -1,0 +1,48 @@
+FASE 5 — VERIFIKASI DECODE & OUTPUT AUDIO LINUX
+===============================================
+Tanggal: 2026-12-16 (sesudah Fase 4)
+
+Alat baru: src/bin/oasis-audio-check.rs (diagnostik, bukan UI)
+Pakai: cargo run --bin oasis-audio-check -- "judul lagu"
+
+Isi
+---
+1. Cari lagu -> stream_url (client VISIONOS, itag 140 audio/mp4 AAC).
+2. Decode ~2 detik lewat rodio/HttpRangeReader, hitung sampel/peak/nonzero.
+3. Enumerasi device output (cpal/ALSA).
+4. Engine live: PlayStream -> SetOutput(None) -> baca output_seq/output_msg.
+
+BUKTI LIVE (dijalankan di host ini)
+-----------------------------------
+lagu: Losing Us. — Raissa Anggiani | client=VISIONOS itag=140
+      mime=audio/mp4; codecs="mp4a.40.2"
+decode: sr=44100 ch=2 sampel=176400 (~2.00s) peak=0.451 nonzero=169542
+DECODE: LULUS (PCM non-nol)
+device: pulse/default, USB Audio, HDMI, null, dst (terdeteksi nyata)
+sebelum SetOutput: loaded=true playing=true pos=1.6s err=None
+sesudah SetOutput: output_seq 0 -> 1 msg=Some("Output audio: Default Audio
+      Device (default sistem)")
+SETOUTPUT: LULUS (engine melaporkan pindah output)
+HASIL: LULUS (decode + SetOutput)
+
+Gerbang
+-------
+cargo build (bin audio-check) : LULUS
+cargo test                    : 138 passed (93 lib + 43 core + 2 updater),
+                                0 failed, 3 ignored
+cargo clippy --all-targets    : 0 error
+
+Arti
+----
+- Jalur decode stream AAC (symphonia) menghasilkan PCM non-nol & tersebar
+  (169542/176400 sampel non-silence) -> decode benar, bukan sampah.
+- Output audio (cpal/ALSA/PulseAudio) nyata; SetOutput memindah ujung sink
+  dan engine melaporkan pesan jujur (output_seq naik).
+- Ini melengkapi bukti headless Fase 4 (posisi maju) dengan verifikasi PCM
+  numerik + jalur pindah device.
+
+Batas jujur
+-----------
+- Bukti "terdengar di speaker" subjektif; di sini dibuktikan PCM non-nol +
+  sink terbuka. Uji dengar final di perangkat user.
+- Latency/underrun dan RAM belum diukur.
