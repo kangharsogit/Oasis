@@ -1,0 +1,51 @@
+FASE 4 — FRONTEND LINUX (CONTROLLER + RUNNER HEADLESS)
+======================================================
+Tanggal: 2026-12-16 (sesudah Fase 3)
+
+Konteks: layer widget GTK4 + libadwaita BELUM bisa dibangun di host ini
+(`pkg-config gtk4` MISS, tanpa sudo untuk libgtk-4-dev/libadwaita-1-dev).
+Karena itu Fase 4 dikerjakan bertahap: controller GTK-agnostic + runner
+headless dulu (murni Rust), widget GTK menyusul setelah paket terpasang.
+
+File baru
+---------
+- src/linux/mod.rs        : `Frontend` (controller GTK-agnostic)
+- src/bin/oasis-linux.rs  : runner headless (cari -> stream -> putar -> MPRIS)
+- src/lib.rs              : + #[cfg(not(windows))] pub mod linux;
+- Cargo.toml              : + [[bin]] oasis-linux
+- src/main.rs             : pesan non-Windows diarahkan ke oasis-linux
+
+Frontend (otak, bebas GTK)
+--------------------------
+- Menyatukan Engine + platform Linux (ImageCoverDecoder, KeyringSecretStore,
+  CookiePasteLogin, MprisControls).
+- search(), play_track() (YouTube -> stream_url segar; lokal -> PlayLocal),
+  toggle/seek/volume/stop, decode_cover(), secret_store(), login().
+- pump_media_commands(): MPRIS tombol OS -> engine::Cmd (murni, dites).
+- tick(): serap perintah media + dorong NowPlaying ke MPRIS dari snapshot.
+- media_error jujur bila MPRIS gagal (fallback NoMediaControls no-op).
+
+Gerbang (Linux)
+---------------
+cargo build    : LULUS (bin oasis-linux ikut)
+cargo test     : 137 passed, 0 failed, 3 ignored
+                 92 lib + 43 core + 2 updater  (+2 tes frontend)
+cargo clippy   : 0 error (sisa warning lama: unused import di oasis-updater)
+
+BUKTI LIVE (dijalankan di host ini)
+-----------------------------------
+cargo run --bin oasis-linux -- "Raissa Anggiani Losing Us"
+  cari: 20 hasil (Losing Us. — Raissa Anggiani, 237s)
+  putar: stream didapat, engine loaded=true playing=true
+  posisi maju 0.8s -> 11.8s, err=None (12 sampel)
+  exit 0
+=> Vertical slice MVP (cari -> stream -> decode/output audio -> engine)
+   TERBUKTI jalan di Debian. MPRIS terdaftar (tes live Fase 3).
+
+Belum / batas jujur
+-------------------
+- Layer widget GTK4/libadwaita (jendela, sidebar, daftar, Now Playing)
+  BELUM: butuh libgtk-4-dev + libadwaita-1-dev. Controller sudah siap
+  dipanggil dari GTK (tick + aksi), tak perlu ubah logika.
+- Next/Previous MPRIS belum terhubung ke antrean (engine tak pegang queue).
+- Latency pencarian/stream belum diukur; RAM belum diukur.

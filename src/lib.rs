@@ -5,6 +5,8 @@ pub mod downloads;
 pub mod engine;
 pub mod hidden;
 pub mod innertube;
+#[cfg(not(windows))]
+pub mod linux;
 pub mod local;
 pub mod lrclib;
 pub mod lrc;

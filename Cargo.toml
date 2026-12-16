@@ -20,6 +20,23 @@ path = "src/bin/probe.rs"
 name = "oasis-updater"
 path = "src/bin/oasis-updater.rs"
 
+# Runner headless Linux (Fase 4, tanpa GTK): vertical slice cari ->
+# stream -> putar -> MPRIS. Layer widget GTK menyusul.
+[[bin]]
+name = "oasis-linux"
+path = "src/bin/oasis-linux.rs"
+
+# GUI native Linux (Fase 4): GTK4 + libadwaita di atas Frontend.
+# Feature-gated agar build default tetap jalan tanpa paket GTK.
+[[bin]]
+name = "oasis-gui"
+path = "src/bin/oasis-gui.rs"
+required-features = ["linux-gtk"]
+
+[features]
+default = []
+linux-gtk = ["dep:gtk4", "dep:libadwaita"]
+
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -62,6 +79,9 @@ keyring = "4"
 # (zbus, murni Rust) + executor lokal. futures untuk LocalPool + kanal.
 mpris-server = "0.11"
 futures = "0.3"
+# GUI Linux (Fase 4), opsional lewat fitur `linux-gtk`.
+gtk4 = { version = "0.11", optional = true, features = ["v4_18"] }
+libadwaita = { version = "0.9", optional = true, features = ["v1_7", "gtk_v4_18"] }
 
 [target.'cfg(windows)'.dependencies]
 # Login simpel kayak Resona (gas Mr Wan 2026-12-10 15:07 WIB):

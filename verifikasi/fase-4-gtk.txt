@@ -1,0 +1,65 @@
+FASE 4 — GUI GTK4 + LIBADWAITA
+==============================
+Tanggal: 2026-12-16 (sesudah controller headless)
+
+Prasyarat (terpasang di host ini, dicek)
+---------------------------------------
+gtk4 4.18.6, libadwaita-1 1.7.6, glib/gio 2.84.4 (pkg-config OK)
+
+Dependensi Rust (feature-gated, TIDAK membebani build default)
+--------------------------------------------------------------
+[features] linux-gtk = ["dep:gtk4", "dep:libadwaita"]
+gtk4 0.11 (feature v4_18), libadwaita 0.9 (v1_7 + gtk_v4_18)
+
+File
+----
+- src/bin/oasis-gui.rs  (baru)  : aplikasi GTK, required-features=["linux-gtk"]
+- src/linux/mod.rs              : + Frontend::set_visitor (untuk worker search)
+- Cargo.toml                    : + [[bin]] oasis-gui + [features] linux-gtk
+                                  + deps gtk4/libadwaita opsional
+
+Isi GUI (vertical slice, tipis di atas Frontend)
+------------------------------------------------
+- adw::Application + ApplicationWindow + HeaderBar.
+- SearchEntry di header; pencarian dijalankan di WORKER THREAD (UI tidak
+  beku); hasil di-poll di main loop (glib timeout 120ms) -> ListBox.
+- Klik baris = putar (Frontend::play_track).
+- Bottom bar: judul lagu, tombol putar/jeda (Frontend::toggle), status
+  posisi mm:ss + state (memuat/jeda/memutar/error) lewat tick 250ms.
+- Tick juga mendorong NowPlaying ke MPRIS (Fase 3).
+- Status MPRIS gagal ditampilkan jujur di bar.
+
+Gerbang
+-------
+cargo build                                  : LULUS (default, tanpa GTK)
+cargo build --features linux-gtk --bin oasis-gui : LULUS
+cargo test                                   : 137 passed, 0 failed, 3 ignored
+cargo clippy --features linux-gtk --bin oasis-gui : 0 error
+
+Cara jalan
+----------
+cargo run --features linux-gtk --bin oasis-gui
+
+Belum / batas jujur
+-------------------
+- play_track memanggil stream_url di main thread -> bisa freeze ~<1s saat
+  klik; bisa dipindah ke worker (perbaikan berikut).
+- Fitur lanjutan (Home/playlist/lirik/queue) belum; MVP dulu.
+
+Uji visual (dijalankan user)
+----------------------------
+Jendela oasis-gui tampil di Wayland :0 (header cari + bar bawah "Belum ada
+lagu"), log bersih. User menutup sendiri.
+
+REVISI (lanjutan)
+-----------------
+- Resolve stream DIPINDAH ke worker thread: `oasis::linux::resolve_play`
+  (pure/net) + `Frontend::{visitor,engine_sender,set_current}`. Klik baris
+  tidak lagi membekukan UI; error stream dikirim balik lewat kanal dan
+  ditampilkan jujur ("Gagal memutar: ...").
+- Tambah kontrol VOLUME (gtk::Scale 0..1) di player bar -> Frontend::set_volume.
+- `Frontend::play_track` sekarang memakai `resolve_play` (satu sumber logika).
+- Tes baru: resolve_play_lokal_tanpa_jaringan. Total 138 lulus, 3 ignored.
+
+Gerbang revisi: build --features linux-gtk LULUS, clippy 0 error, test 138.
+Batas: uji visual volume+klik belum di-emulasi (tak mengemudikan Wayland buta).
