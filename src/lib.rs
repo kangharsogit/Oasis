@@ -2,6 +2,7 @@ pub mod auth;
 pub mod builder;
 pub mod cache;
 pub mod downloads;
+pub mod engine;
 pub mod hidden;
 pub mod innertube;
 pub mod local;

@@ -45,6 +45,12 @@ version = "3"
 default-features = false
 features = ["json", "gzip", "rustls", "platform-verifier"]
 
+# Engine playback pindah ke lib (src/engine.rs) sehingga rodio harus
+# tersedia di Linux juga, fitur sama dengan Windows (AAC/m4a, mp3,
+# flac, vorbis, wav). Output lewat cpal -> ALSA/PipeWire.
+[target.'cfg(not(windows))'.dependencies]
+rodio = { version = "0.23", default-features = false, features = ["playback", "flac", "mp3", "mp4", "vorbis", "wav"] }
+
 [target.'cfg(windows)'.dependencies]
 # Login simpel kayak Resona (gas Mr Wan 2026-12-10 15:07 WIB):
 # jendela WebView2 HANYA selama login, tutup = mati. webview2-com

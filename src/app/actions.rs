@@ -1843,12 +1843,12 @@ impl App {
                 // Daftar output nyata dienumerasi pas Settings
                 // dibuka (TWS baru nyambung langsung kelihatan),
                 // bukan di-cache dari launch.
-                self.output_devices = crate::app::engine::list_outputs();
+                self.output_devices = oasis::engine::list_outputs();
             }
             Action::OutputMenu => {
                 self.output_menu = !self.output_menu;
                 if self.output_menu {
-                    self.output_devices = crate::app::engine::list_outputs();
+                    self.output_devices = oasis::engine::list_outputs();
                     self.queue_open = false;
                     self.sleep_menu = false;
                     self.more_menu = false;

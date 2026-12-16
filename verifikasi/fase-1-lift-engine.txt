@@ -1,0 +1,35 @@
+FASE 1 — ANGKAT engine.rs KE CORE
+==================================
+Tanggal: 2026-12-16 (sesudah baseline af08439)
+
+Perubahan
+---------
+- git mv src/app/engine.rs -> src/engine.rs
+- src/lib.rs: + pub mod engine;
+- src/engine.rs: oasis::* -> crate::* (range_reader/innertube/playback/settings)
+- src/app/mod.rs: hapus `pub mod engine;`; import `oasis::engine::{Cmd, Engine}`
+  dan field `Vec<oasis::engine::OutputDevice>`
+- src/app/actions.rs: `crate::app::engine::list_outputs()` -> `oasis::engine::list_outputs()`
+- Cargo.toml: + [target.'cfg(not(windows))'.dependencies] rodio (fitur sama:
+  playback/flac/mp3/mp4/vorbis/wav). lofty TIDAK disentuh (sudah portable).
+- src/engine.rs: + mod tests (2 smoke test)
+
+Smoke test baru
+---------------
+- engine::tests::engine_spawn_kirim_cmd_dan_snapshot
+- engine::tests::list_outputs_tidak_panic
+
+Hasil gerbang (Linux)
+---------------------
+cargo build      : LULUS
+cargo test       : 121 passed, 0 failed, 1 ignored
+                   76 lib (+2 baru) + 43 core + 2 updater
+cargo clippy     : 0 error
+
+Batas jujur
+-----------
+- Windows build BELUM diverifikasi: target x86_64-pc-windows-gnu +
+  x86_64-w64-mingw32-gcc tidak terpasang di host ini. Perubahan app/
+  (cfg(windows)) belum ter-compile, hanya diverifikasi via grep konsistensi.
+- Engine ter-compile di Linux dengan rodio/ALSA; audio belum diputar
+  (bukti "keluar suara" = Fase 5).

@@ -1,5 +1,5 @@
 //! Engine playback satu untuk lokal + stream: rodio (symphonia) di thread sendiri.
-use oasis::range_reader::HttpRangeReader;
+use crate::range_reader::HttpRangeReader;
 use std::io::BufReader;
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Arc, Mutex};
@@ -104,6 +104,12 @@ impl Engine {
     pub fn send(&self, cmd: Cmd) {
         let _ = self.tx.send(cmd);
     }
+    /// Clone kanal command, supaya worker thread (mis. resolve stream
+    /// dari UI) bisa mengirim `Cmd` tanpa memegang `Engine` (not Sync
+    /// untuk frontend Rc<RefCell>).
+    pub fn sender(&self) -> Sender<Cmd> {
+        self.tx.clone()
+    }
     pub fn snapshot(&self) -> EngineState {
         self.state.lock().map(|s| s.clone()).unwrap_or_default()
     }
@@ -125,7 +131,7 @@ fn run(rx: Receiver<Cmd>, state: Arc<Mutex<EngineState>>) {
     let mut was_loaded = false;
     // Buat vonis akhir lagu: durasi + stats reader stream sekarang.
     let mut cur_duration = 0.0f64;
-    let mut cur_stats: Option<oasis::range_reader::SharedStats> = None;
+    let mut cur_stats: Option<crate::range_reader::SharedStats> = None;
     let mut last_pos = 0.0f64;
     loop {
         // Kuras antrean perintah sekaligus: drag timeline dulu
@@ -183,7 +189,7 @@ fn run(rx: Receiver<Cmd>, state: Arc<Mutex<EngineState>>) {
                             let vid = video_id.clone();
                             let vis = visitor.clone();
                             reader.set_refresh(Box::new(move || {
-                                oasis::innertube::stream_url(&vid, vis.as_deref())
+                                crate::innertube::stream_url(&vid, vis.as_deref())
                                     .ok()
                                     .map(|i| i.url)
                             }));
@@ -239,7 +245,7 @@ fn run(rx: Receiver<Cmd>, state: Arc<Mutex<EngineState>>) {
                             // Jepit menyisakan ekor: seek persis di
                             // ujung bikin decoder error/player kosong
                             // dengan last_pos basi (vonis salah).
-                            let target = oasis::playback::clamp_seek(sec, cur_duration);
+                            let target = crate::playback::clamp_seek(sec, cur_duration);
                             match player.try_seek(Duration::from_secs_f64(target)) {
                                 Ok(()) => {
                                     // last_pos wajib ikut target: vonis
@@ -254,7 +260,7 @@ fn run(rx: Receiver<Cmd>, state: Arc<Mutex<EngineState>>) {
                                     // Dulu error ditelan dan posisi UI
                                     // bohong. Sekarang dicatat dan
                                     // snapshot balik ke posisi asli.
-                                    oasis::settings::log_error(&format!(
+                                    crate::settings::log_error(&format!(
                                         "seek ke {target:.1} dtk gagal: {e:?}"
                                     ));
                                     last_pos = player.get_pos().as_secs_f64();
@@ -339,11 +345,11 @@ fn run(rx: Receiver<Cmd>, state: Arc<Mutex<EngineState>>) {
                     .as_ref()
                     .and_then(|st| st.lock().ok().map(|g| (g.eof, g.error.clone())))
                     .unwrap_or((false, None));
-                match oasis::playback::track_end(last_pos, cur_duration, eof, rerr.as_deref()) {
-                    oasis::playback::TrackEnd::Ended => {
+                match crate::playback::track_end(last_pos, cur_duration, eof, rerr.as_deref()) {
+                    crate::playback::TrackEnd::Ended => {
                         s.ended_seq += 1;
                     }
-                    oasis::playback::TrackEnd::Failed(e) => {
+                    crate::playback::TrackEnd::Failed(e) => {
                         s.error = Some(e);
                     }
                 }
@@ -555,5 +561,32 @@ fn set(state: &Arc<Mutex<EngineState>>, playing: bool, loaded: bool, error: Opti
         s.loaded = loaded;
         s.pos_sec = 0.0;
         s.error = error;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Smoke test Linux/Windows: engine berdiri sendiri di core,
+    /// thread hidup, kirim Cmd tidak panic, snapshot terbaca.
+    /// Tidak memutar audio (tidak butuh device/perangkat nyata).
+    #[test]
+    fn engine_spawn_kirim_cmd_dan_snapshot() {
+        let engine = Engine::spawn();
+        engine.send(Cmd::Volume(0.5));
+        let s = engine.snapshot();
+        assert!(!s.playing, "engine baru belum memutar apa pun");
+        assert!(s.error.is_none(), "engine baru tidak boleh error");
+    }
+
+    /// Enumerasi device output tidak boleh panic meski headless
+    /// (kernel tanpa audio). Boleh kosong — UI wajib jujur.
+    #[test]
+    fn list_outputs_tidak_panic() {
+        let outs = list_outputs();
+        for d in &outs {
+            assert!(!d.id.is_empty(), "id device tidak boleh kosong");
+        }
     }
 }

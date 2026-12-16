@@ -1,10 +1,9 @@
 #![allow(clippy::too_many_arguments)]
 pub mod cover;
 pub mod login;
-pub mod engine;
 pub mod smtc;
 
-use engine::{Cmd, Engine};
+use oasis::engine::{Cmd, Engine};
 use oasis::lrclib::Lyrics;
 use oasis::model::{HomeSection, Playlist, Source, Track};
 use oasis::queue::{Queue, Repeat};
@@ -590,7 +589,7 @@ pub struct App {
     /// Output audio pilihan (None = default sistem) +
     /// daftar device nyata terakhir dienumerasi + panel picker.
     pub audio_output: Option<String>,
-    pub output_devices: Vec<engine::OutputDevice>,
+    pub output_devices: Vec<oasis::engine::OutputDevice>,
     pub output_menu: bool,
     pub last_output_seq: u64,
     pub sleep_until: Option<std::time::Instant>,
