@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Bangun paket .deb Oasis (Linux port) tanpa cargo-deb, pakai dpkg-deb.
+# Jalankan dari mana saja: script cd ke root repo sendiri.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+PKG="oasis"
+ARCH="$(dpkg --print-architecture)"
+BASE_VER="$(grep -m1 '^version' Cargo.toml | sed -E 's/.*"([^"]+)".*/\1/')"
+VER="${BASE_VER}+port1"
+MAINTAINER="Alwan <alwan@bywan.my.id>"
+
+echo "== Oasis .deb: versi ${VER}, arch ${ARCH} =="
+echo "== build release (GUI, feature linux-gtk) =="
+cargo build --release --features linux-gtk --bin oasis-gui
+
+STAGE="$(mktemp -d)"
+ROOT="${STAGE}/${PKG}_${VER}_${ARCH}"
+mkdir -p \
+  "${ROOT}/DEBIAN" \
+  "${ROOT}/usr/bin" \
+  "${ROOT}/usr/share/applications" \
+  "${ROOT}/usr/share/icons/hicolor" \
+  "${ROOT}/usr/share/doc/${PKG}"
+
+install -m755 target/release/oasis-gui "${ROOT}/usr/bin/oasis"
+install -m644 installer/debian/id.bywan.oasis.desktop \
+  "${ROOT}/usr/share/applications/id.bywan.oasis.desktop"
+install -m644 installer/debian/copyright "${ROOT}/usr/share/doc/${PKG}/copyright"
+
+echo "== ikon .ico -> PNG hicolor =="
+python3 installer/debian/make-icon.py installer/oasis.ico \
+  "${ROOT}/usr/share/icons/hicolor"
+
+SIZE="$(du -sk "${ROOT}" | cut -f1)"
+cat > "${ROOT}/DEBIAN/control" <<EOF
+Package: ${PKG}
+Version: ${VER}
+Section: sound
+Priority: optional
+Architecture: ${ARCH}
+Maintainer: ${MAINTAINER}
+Installed-Size: ${SIZE}
+Depends: libc6, libgtk-4-1, libadwaita-1-0, libasound2t64, ca-certificates
+Description: Oasis — Open Audio Streaming & Internal Songs (Linux port)
+ Pemutar musik desktop: YouTube Music lewat innertube + berkas lokal.
+ Port Linux dari Oasis Windows: UI GTK4/libadwaita, kontrol media MPRIS,
+ sesi login di Secret Service. TIDAK resmi; pakai pribadi.
+EOF
+
+OUT="installer/debian/${PKG}_${VER}_${ARCH}.deb"
+rm -f "${OUT}"
+dpkg-deb --root-owner-group --build "${ROOT}" "${OUT}"
+rm -rf "${STAGE}"
+
+echo "== SELESAI: ${OUT} =="
+dpkg-deb -I "${OUT}"
+echo "== isi berkas =="
+dpkg-deb -c "${OUT}"

@@ -1,0 +1,53 @@
+FASE 6 — PACKAGING DEBIAN (.deb)
+================================
+Tanggal: 2026-12-16 (sesudah Fase 5)
+
+Pendekatan: packaging MANUAL via `dpkg-deb` (cargo-deb tidak terpasang;
+dpkg-deb + fakeroot + Python Pillow tersedia). Lebih andal & tanpa
+cargo-install.
+
+File baru (installer/debian/)
+-----------------------------
+- build-deb.sh          : build release GUI + rakit .deb
+- make-icon.py          : .ico -> PNG hicolor (32..256), PIL
+- id.bywan.oasis.desktop: entri menu (Icon=id.bywan.oasis, Exec=oasis)
+- copyright             : mencatat "no license / pakai pribadi" jujur
+- README.md             : cara build/pasang
+- .gitignore            : + *.deb (artefak build tidak di-commit)
+
+Isi paket
+---------
+/usr/bin/oasis                                   (GUI, release, stripped 6.76MB)
+/usr/share/applications/id.bywan.oasis.desktop
+/usr/share/icons/hicolor/{32,48,64,128,256}/apps/id.bywan.oasis.png
+/usr/share/doc/oasis/copyright
+
+Control (ringkas)
+-----------------
+Package: oasis
+Version: 0.1.47+port1        (0.1.47 = Cargo.toml, +port1 = penanda port)
+Architecture: amd64
+Depends: libc6, libgtk-4-1, libadwaita-1-0, libasound2t64, ca-certificates
+Section: sound; Priority: optional
+
+Hasil build
+-----------
+installer/debian/oasis_0.1.47+port1_amd64.deb
+  size 2.225.308 byte; visual: "new Debian package, version 2.0"
+  binari: ELF 64-bit LSB pie, x86-64, stripped
+
+Verifikasi (tanpa install / tanpa root)
+---------------------------------------
+- dpkg-deb -I / -c        : control + semua berkas benar
+- apt-get -s install .deb : "1 newly installed", TIDAK ada dep hilang
+- desktop-file-validate   : OK
+- ikon: 32/48/64/128/256 PNG RGBA, ukuran benar
+- cargo test              : 138 passed, 3 ignored
+- cargo clippy (3 bin)    : 0 error
+
+Batas jujur
+-----------
+- BELUM `dpkg -i` sungguhan (butuh root; simulasi apt yang dijalankan).
+- Uji visual dari paket terpasang belum (binary = sama dengan target/release
+  yang sudah dibangun; GUI debug sudah terbukti render di Fase 4).
+- Belum ada lintian; belum ada repo APT/penandatanganan paket.

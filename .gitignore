@@ -6,6 +6,7 @@ android/dist/
 android/*.keystore
 *.keystore
 *.apk
+*.deb
 *.exe
 *.dll
 __pycache__/

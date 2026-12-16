@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Oasis
+GenericName=Music Player
+Comment=Open Audio Streaming & Internal Songs (YouTube Music + file lokal)
+Exec=oasis %U
+Icon=id.bywan.oasis
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+Keywords=music;audio;streaming;youtube;oasis;
+StartupNotify=true
+StartupWMClass=id.bywan.oasis
