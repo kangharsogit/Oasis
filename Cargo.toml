@@ -50,6 +50,18 @@ features = ["json", "gzip", "rustls", "platform-verifier"]
 # flac, vorbis, wav). Output lewat cpal -> ALSA/PipeWire.
 [target.'cfg(not(windows))'.dependencies]
 rodio = { version = "0.23", default-features = false, features = ["playback", "flac", "mp3", "mp4", "vorbis", "wav"] }
+# Decoder cover Linux (Fase 3) pengganti WIC: murni Rust, tak butuh
+# lib sistem. Codec seperlunya: png/jpeg/webp (cover YTM + file lokal).
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+# SecretStore Linux (Fase 3) pengganti DPAPI: Secret Service lewat
+# zbus (murni Rust, tanpa libsecret-1-dev). Butuh daemon keyring
+# (gnome-keyring/KWallet) saat runtime; kalau tidak ada -> Err jujur,
+# TIDAK pernah menulis plaintext diam-diam.
+keyring = "4"
+# MediaControls Linux (Fase 3) pengganti SMTC: MPRIS lewat mpris-server
+# (zbus, murni Rust) + executor lokal. futures untuk LocalPool + kanal.
+mpris-server = "0.11"
+futures = "0.3"
 
 [target.'cfg(windows)'.dependencies]
 # Login simpel kayak Resona (gas Mr Wan 2026-12-10 15:07 WIB):

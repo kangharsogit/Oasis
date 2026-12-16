@@ -1,0 +1,54 @@
+FASE 3 — IMPLEMENTASI INTEGRASI LINUX
+=====================================
+Tanggal: 2026-12-16 (sesudah Fase 2)
+
+Struktur: src/platform.rs -> src/platform/mod.rs + src/platform/linux/{
+  cover.rs, login.rs, secret.rs, media.rs }
+
+Dependensi baru (cfg(not(windows)) saja)
+---------------------------------------
+- image 0.25 (png/jpeg/webp)   -> CoverDecoder   (pengganti WIC)
+- keyring 4 (zbus Secret Svc)  -> SecretStore    (pengganti DPAPI)
+- mpris-server 0.11 (zbus) + futures 0.3 -> MediaControls (pengganti SMTC)
+Semua murni-Rust, TANPA libdbus/libsecret/lib C sistem (host ini tak punya
+-dev-nya; dipilih backend zbus).
+
+Status per item
+---------------
+1. CoverDecoder  (cover.rs)  : SELESAI. `ImageCoverDecoder` resize jaga
+   rasio, RGBA, dominant CoverColor. Tes: PNG merah, downscale 2:1, bytes
+   rusak -> None. 3 tes lulus.
+2. LoginProvider (login.rs)  : SELESAI (jalur cookie-paste, tanpa webview).
+   `session_from_pasted_cookie` (normalisasi + wajib SAPISID, anti-injeksi
+   CRLF). `CookiePasteLogin` memberi instruksi jujur. 3 tes lulus.
+3. SecretStore   (secret.rs) : SELESAI. `KeyringSecretStore`: blob = id
+   entri, plaintext disimpan Secret Service (terenkripsi at-rest). Gagal
+   daemon = Err jujur, TIDAK plaintext. Round-trip LIVE LULUS.
+4. MediaControls (media.rs)  : SELESAI. `MprisControls` (bus
+   org.mpris.MediaPlayer2.oasis) di thread LocalPool; tombol OS ->
+   MediaCommand; SetPosition absolut -> Seek. Service LIVE LULUS
+   (proxy baca PlaybackStatus=Playing).
+5. Tray                      : TIDAK dikerjakan (opsional MVP, GNOME buang
+   tray legacy); fallback NoTray no-op jujur.
+
+Gerbang (Linux)
+---------------
+cargo build    : LULUS
+cargo test     : 135 passed, 0 failed, 3 ignored
+                 90 lib + 43 core + 2 updater
+cargo clippy   : 0 error
+
+Probe live (dijalankan manual, LULUS di host ini)
+-------------------------------------------------
+cargo test --lib keyring_live -- --ignored   -> ok (round-trip keyring)
+cargo test --lib mpris_live   -- --ignored   -> ok (MPRIS di bus)
+
+Batas jujur
+-----------
+- MPRIS: Seek relatif belum dipetakan (hanya SetPosition absolut); properti
+  di-emit saat set/clear, bukan ticker posisi. Cukup untuk kontrol GNOME;
+  bisa disempurnakan dengan ticker + emit Position bila perlu.
+- Tray ditunda. Login webview tertanam ditunda (cookie-paste dipakai).
+- Adapter Windows ke trait ini belum ditulis (Windows tetap jalur lama).
+- MPRIS/keyring bergantung daemon runtime (keyring + session bus) — teruji
+  di host ini, tapi di mesin tanpa daemon -> Err/no-op jujur.
