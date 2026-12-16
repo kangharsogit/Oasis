@@ -1,0 +1,57 @@
+BASELINE LINUX — Oasis (port pra-kerja)
+=======================================
+Tanggal        : 2026-12-16T14:07:05Z
+Repo commit    : af084395cd50c93e685f7ac11a3dad60beb03305
+Host           : Debian Linux x86_64 (rustc 1.99.0, cargo 1.99.0)
+
+Hasil build/test (gerbang Fase 0)
+---------------------------------
+cargo test      : LULUS
+  lib (src/lib.rs)         74 passed, 0 failed, 1 ignored
+  src/bin/oasis-updater     2 passed
+  src/bin/probe-innertube   0
+  tests/core.rs            43 passed
+  TOTAL                   119 passed, 0 failed, 1 ignored
+  (1 ignored = translate::tests::probe_live_gtx_multiline, probe jaringan manual)
+
+cargo build     : LULUS
+  target/debug/Oasis            (stub: "Oasis hanya untuk Windows")
+  target/debug/probe-innertube
+  target/debug/oasis-updater
+
+cargo clippy    : LULUS (0 error, 54 warning; mayoritas dead-code helper + gaya)
+
+Log mentah: baseline-test-full.txt, baseline-clippy-full.txt
+
+Inventaris toolchain
+--------------------
+cargo 1.99.0 / rustc 1.99.0 / cmake 3.31.6 / gcc 14.2.0 / pkg-config 1.8.1
+
+Inventaris dev lib (pkg-config)
+-------------------------------
+OK    alsa 1.2.14          (dibutuhkan setelah rodio masuk Fase 1)
+MISS  gtk4                (Fase 4 — gtk4-rs)
+MISS  libadwaita-1        (Fase 4 — libadwaita)
+MISS  libsecret-1         (Fase 3 — SecretStore Linux)
+MISS  ayatana-appindicator3-0.1 (opsional, tray)
+MISS  webkit2gtk-4.1      (opsional, login webview)
+
+Keputusan terkunci (Fase 0)
+---------------------------
+- Toolkit GUI     : gtk4-rs + libadwaita
+- Cakupan MVP     : vertical slice minimal
+                    (search + stream + putar + cover + lirik + MPRIS + secret store)
+- Izin penulis    : tersedia / akan diminta (bywanOS)
+- Label versi     : 0.1.47+port (Cargo.toml 0.1.47; jangan klaim 0.1.50)
+
+Paket Debian yang perlu dipasang (belum terpasang di host ini)
+--------------------------------------------------------------
+build-essential pkg-config cmake libasound2-dev \
+libgtk-4-dev libadwaita-1-dev libsecret-1-dev
+# opsional: libayatana-appindicator3-dev libwebkit2gtk-4.1-dev
+
+Catatan jujur (batas klaim)
+---------------------------
+Terbukti di host ini: core + probe + 119 tes lulus.
+BELUM terbukti (sampai fase berikut lulus gerbangnya): engine di lib,
+suara nyata, MPRIS, GUI GTK, secret store, packaging .deb.

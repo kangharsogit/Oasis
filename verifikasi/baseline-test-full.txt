@@ -1,0 +1,280 @@
+   Compiling oasis v0.1.47 (/home/arief/riset/14-alat-dan-uji/oasis-eval/repo)
+warning: unreachable pattern
+  --> src/romanize.rs:10:53
+   |
+10 |             'à'|'á'|'â'|'ã'|'ä'|'å'|'ā'|'ă'|'ą'|'ǎ'|'à' => out.push('a'),
+   |             --- matches all the relevant values     ^^^ no value can reach this
+   |
+   = note: `#[warn(unreachable_patterns)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+  --> src/lib.rs:31:17
+   |
+31 |             let mut tls = ureq::tls::TlsConfig::builder()
+   |                 ----^^^
+   |                 |
+   |                 help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `oasis` (lib) generated 2 warnings (run `cargo fix --lib -p oasis` to apply 1 suggestion)
+warning: unused import: `std::time::Duration`
+  --> src/bin/oasis-updater.rs:29:5
+   |
+29 | use std::time::Duration;
+   |     ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `K256` is never used
+  --> src/bin/oasis-updater.rs:36:7
+   |
+36 | const K256: [u32; 64] = [
+   |       ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `Sha256` is never constructed
+  --> src/bin/oasis-updater.rs:47:8
+   |
+47 | struct Sha256 {
+   |        ^^^^^^
+
+warning: associated items `new`, `process_block`, `update`, and `finalize` are never used
+   --> src/bin/oasis-updater.rs:55:8
+    |
+ 54 | impl Sha256 {
+    | ----------- associated items in this implementation
+ 55 |     fn new() -> Self {
+    |        ^^^
+...
+ 67 |     fn process_block(&mut self, block: &[u8]) {
+    |        ^^^^^^^^^^^^^
+...
+113 |     fn update(&mut self, mut data: &[u8]) {
+    |        ^^^^^^
+...
+138 |     fn finalize(mut self) -> [u8; 32] {
+    |        ^^^^^^^^
+
+warning: function `sha256_file` is never used
+   --> src/bin/oasis-updater.rs:169:4
+    |
+169 | fn sha256_file(path: &Path) -> std::io::Result<String> {
+    |    ^^^^^^^^^^^
+
+warning: function `json_str` is never used
+   --> src/bin/oasis-updater.rs:188:4
+    |
+188 | fn json_str(text: &str, key: &str) -> Option<String> {
+    |    ^^^^^^^^
+
+warning: function `json_u32` is never used
+   --> src/bin/oasis-updater.rs:217:4
+    |
+217 | fn json_u32(text: &str, key: &str) -> Option<u32> {
+    |    ^^^^^^^^
+
+warning: function `json_escape` is never used
+   --> src/bin/oasis-updater.rs:230:4
+    |
+230 | fn json_escape(s: &str) -> String {
+    |    ^^^^^^^^^^^
+
+warning: function `write_result` is never used
+   --> src/bin/oasis-updater.rs:245:4
+    |
+245 | fn write_result(dir: &Path, success: bool, version: &str, error: Option<&str>) {
+    |    ^^^^^^^^^^^^
+
+warning: function `default_pending_path` is never used
+   --> src/bin/oasis-updater.rs:257:4
+    |
+257 | fn default_pending_path() -> PathBuf {
+    |    ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `swap_file` is never used
+   --> src/bin/oasis-updater.rs:275:4
+    |
+275 | fn swap_file(target: &str, new_file: &str) -> Result<(), String> {
+    |    ^^^^^^^^^
+
+warning: function `json_escape` is never used
+   --> src/bin/oasis-updater.rs:230:4
+    |
+230 | fn json_escape(s: &str) -> String {
+    |    ^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `oasis` (bin "oasis-updater") generated 11 warnings (run `cargo fix --bin "oasis-updater" -p oasis` to apply 1 suggestion)
+warning: variable does not need to be mutable
+   --> tests/core.rs:621:9
+    |
+621 |     let mut c = Choices::default();
+    |         ----^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `oasis` (bin "oasis-updater" test) generated 4 warnings (3 duplicates)
+warning: `oasis` (lib test) generated 2 warnings (2 duplicates)
+warning: `oasis` (test "core") generated 1 warning (run `cargo fix --test "core" -p oasis` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.78s
+     Running unittests src/lib.rs (target/debug/deps/oasis-4f7eeaf96e287233)
+
+running 75 tests
+test auth::tests::sha1_vectors ... ok
+test builder::tests::format_total_dari_durasi_nyata ... ok
+test auth::tests::session_roundtrip_file ... ok
+test auth::tests::cookie_normalize_and_hash ... ok
+test builder::tests::kategori_mood_cocok_walau_beda_tulis ... ok
+test builder::tests::merge_buang_panjang_ambience_dan_yang_sudah_dikenal ... ok
+test builder::tests::merge_dedupe_filter_potong_dan_hitung_dilewati ... ok
+test builder::tests::merge_filter_mati_tidak_membuang ... ok
+test builder::tests::nama_default_dan_unik ... ok
+test builder::tests::query_cadangan_tidak_dobel ... ok
+test builder::tests::query_utama_sesuai_prep_doc ... ok
+test builder::tests::ringkasan_sesuai_mock ... ok
+test builder::tests::wants_longform_hanya_kalau_diminta ... ok
+test contrast_tests::divider_klik_toggle_cuma_pas_sembunyi ... ok
+test contrast_tests::flowing_done_points_motong_di_ratio ... ok
+test contrast_tests::garis_kapsul_radius_setengah_tebal_bukan_faktor ... ok
+test contrast_tests::half_square_terbuka_kiri_ciut_sembunyi_kanan ... ok
+test contrast_tests::half_square_turq_kontras_tiga_theme ... ok
+test contrast_tests::ikon_auth_pintu_panah_bukan_headset ... ok
+test contrast_tests::on_fill_gelap_di_pasir ... ok
+test contrast_tests::on_fill_terang_di_fill_gelap ... ok
+test contrast_tests::rail_drag_ambang_sembunyi_ciut_lebar ... ok
+test contrast_tests::sidebar_nav_top_lebar_dan_ciut_sama_16 ... ok
+test contrast_tests::sidebar_toggle_rect_sebaris_logo ... ok
+test contrast_tests::tray_flyout_layout_cover_persegi_play_tengah ... ok
+test contrast_tests::tray_flyout_rect_di_atas_ikon_tray_taskbar_bawah ... ok
+test contrast_tests::tray_flyout_rect_taskbar_atas_jatuh_ke_bawah_dan_dijepit ... ok
+test downloads::tests::fmt_bytes_dan_total ... ok
+test downloads::tests::nama_file_aman_dan_unik_per_video ... ok
+test downloads::tests::verify_size_menolak_kecil_dan_tidak_utuh ... ok
+test hidden::tests::filter_home_menghitung_yang_disembunyikan ... ok
+test hidden::tests::sembunyi_per_lagu_dan_per_artis ... ok
+test downloads::tests::verify_on_disk_memerlukan_file_utuh ... ok
+test innertube::tests::artist_id_dicari_dari_run_teks_nama ... ok
+test innertube::tests::parse_library_cards_empty_and_no_vl ... ok
+test nav::tests::baru_awal_home_tidak_bisa_mundur ... ok
+test nav::tests::maks_60_rute_yang_lama_dibuang ... ok
+test nav::tests::push_maju_mundur_dan_rute_sama_tidak_dobel ... ok
+test nav::tests::rute_baru_memotong_forward ... ok
+test innertube::tests::parse_library_cards_grid_dedupes_and_skips_albums ... ok
+test range_reader::tests::respons_range_harus_206_dan_start_persis ... ok
+test innertube::tests::parse_artist_page_nama_deskripsi_statistik_lagu_album ... ok
+test romanize::tests::latin_kiril_yunani_kana_hangul ... ok
+test range_reader::tests::seek_dijepit_dan_negatif_ditolak ... ok
+test range_reader::tests::seek_balik_dari_eof_mereset_stats ... ok
+test settings::tests::monitor_dicabut_center_utama_ukuran_ikut ... ok
+test settings::tests::pertama_kali_center_di_fallback ... ok
+test settings::tests::rect_monitor_kiri_negatif_dipulihkan ... ok
+test settings::tests::sebagian_keluar_dijepit_masuk_work_area ... ok
+test settings::tests::batch46_tidak_tertarik_mapping_autoplay_download_default ... ok
+test settings::tests::settings_baru_layout_hidden_kebaca ... ok
+test settings::tests::settings_lama_tanpa_window_tetap_kebaca ... ok
+test settings::tests::ukuran_rusak_dijepit_min_dan_maks ... ok
+test translate::tests::bahasa_sama_apk_dan_default_aman ... ok
+test translate::tests::bahasa_sama_ditandai ... ok
+test translate::tests::baris_kosong_dan_sama_tidak_ditampilkan ... ok
+test settings::tests::tampilan_list_card_persisten_dan_default_list ... ok
+test translate::tests::chunk_30_baris_atau_1400_char ... ok
+test translate::tests::dua_layanan_gagal_error_jujur ... ok
+test translate::tests::gtx_gagal_jatuh_mymemory_per_baris ... ok
+test translate::tests::hash_berubah_kalau_isi_berubah ... ok
+test translate::tests::jumlah_baris_beda_ditolak ... ok
+test translate::tests::parse_gtx_segmen_dan_bahasa_sumber ... ok
+test translate::tests::parse_mymemory_tolak_kuota_dan_kosong ... ok
+test translate::tests::probe_live_gtx_multiline ... ignored
+test translate::tests::posisi_baris_kosong_dijaga ... ok
+test updater::tests::fmt_wib_dari_epoch ... ok
+test updater::tests::banding_version_code_integer_bukan_string ... ok
+test updater::tests::jebakan_string_019_vs_0110 ... ok
+test updater::tests::kode_versi_terinstall_ikut_cargo_toml ... ok
+test updater::tests::parse_manifest_valid_format_android ... ok
+test updater::tests::parse_manifest_field_hilang_dan_json_rusak ... ok
+test updater::tests::pending_json_round_trip ... ok
+test updater::tests::sha256_vektor_dikenal_abc ... ok
+test translate::tests::cache_persisten_maks_24_lru ... ok
+
+test result: ok. 74 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/Oasis-3123e24fc04df0da)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/oasis-updater.rs (target/debug/deps/oasis_updater-fb5b5a3e9023dd82)
+
+running 2 tests
+test tests::sha256_file_dan_json_mini ... ok
+test tests::sha256_vektor_dikenal ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src/bin/probe.rs (target/debug/deps/probe_innertube-70d6779c5c552120)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/core.rs (target/debug/deps/core-2e7d3aa365836504)
+
+running 43 tests
+test akhir_lagu_putus_di_tengah_bukan_habis ... ok
+test antrean_drag_shuffle_posisi_tetap_benar ... ok
+test antrean_drag_pindah_lagu_sedang_putar_tetap ... ok
+test builder_nama_unik_dan_estimasi_total ... ok
+test cache_thumb_berbatas_dan_lru ... ok
+test builder_query_dan_merge_lewat_api_publik ... ok
+test chunk_range_reader_kecil ... ok
+test cover_url_dikecilkan_ke_ukuran_tampil ... ok
+test divider_klik_toggle_cuma_pas_sidebar_sembunyi ... ok
+test empty_state_center_matematis_semua_ukuran ... ok
+test grid_kartu_home_card_kolom_lebar_dan_tinggi_1_1 ... ok
+test ikon_auth_pintu_panah_bukan_headset ... ok
+test innertube_parse_player_pilih_audio_terbaik_dan_error_jujur ... ok
+test lirik_search_case_insensitive_dan_query_kosong ... ok
+test lrc_parse_multi_tag_offset_dan_metadata ... ok
+test nav_history_baru_potong_forward_maks_60 ... ok
+test innertube_parse_search_fixture ... ok
+test parse_home_album_dari_flex_ketiga_bukan_pemutaran ... ok
+test parse_account_photo_thumbnail_terbesar_dan_account_info ... ok
+test music_video_score_ketat_judul_artis_durasi ... ok
+test playlist_lokal_drag_pindah_urutan_persisten ... ok
+test migrasi_settings_musicplayerbywan_ke_oasis ... ok
+test parse_library_cards_dan_nama_akun ... ok
+test parse_home_seksi_lagu_dan_playlist ... ok
+test queue_next_prev_repeat_off_berhenti_di_ujung ... ok
+test queue_repeat_one_dan_all ... ok
+test queue_shuffle_lagu_pilihan_tetap_pertama_dan_semua_kebagian ... ok
+test playlist_lokal_tambah_duplikat_hapus_dan_simpan_muat ... ok
+test repeat_one_ikon_sendiri_tanpa_lingkaran ... ok
+test seek_dijepit_ekor_dan_vonis_akhir_sesudah_seek_ke_ujung ... ok
+test radio_parse_panel_video_renderer ... ok
+test pick_music_video_hanya_omv_dan_skor_terkecil ... ok
+test sidebar_drag_pembatas_sembunyi_ciut_lebar ... ok
+test sidebar_half_square_tiga_state_lewat_api_publik ... ok
+test sidebar_home_rapat_atas_lebar_dan_ciut_sama_16 ... ok
+test sidebar_toggle_sebaris_logo_bukan_baris_sendiri ... ok
+test sidebar_settings_lama_tanpa_hidden_tetap_kebaca ... ok
+test status_smtc_dari_state_engine ... ok
+test scan_lokal_hanya_audio_dan_metadata_fallback_nama_file ... ok
+test tray_flyout_layout_ukuran_dan_urutan_kontrol ... ok
+test tray_flyout_rect_atas_tray_atau_kanan_bawah ... ok
+test updater_manifest_format_android_dan_banding_integer ... ok
+test updater_sha256_vektor_dikenal_dan_pending_round_trip ... ok
+
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests oasis
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,552 @@
+   Compiling oasis v0.1.47 (/home/arief/riset/14-alat-dan-uji/oasis-eval/repo)
+warning: unreachable pattern
+  --> src/romanize.rs:10:53
+   |
+10 |             'à'|'á'|'â'|'ã'|'ä'|'å'|'ā'|'ă'|'ą'|'ǎ'|'à' => out.push('a'),
+   |             --- matches all the relevant values     ^^^ no value can reach this
+   |
+   = note: `#[warn(unreachable_patterns)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+  --> src/lib.rs:31:17
+   |
+31 |             let mut tls = ureq::tls::TlsConfig::builder()
+   |                 ----^^^
+   |                 |
+   |                 help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: using `chunks_exact` with a constant chunk size
+   --> src/auth.rs:143:22
+    |
+143 |     for chunk in msg.chunks_exact(64) {
+    |                      ^^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<64>().0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+    = note: `#[warn(clippy::chunks_exact_to_as_chunks)]` on by default
+
+warning: manual implementation of `.is_multiple_of()`
+   --> src/builder.rs:354:15
+    |
+354 |     } else if mins % 60 == 0 {
+    |               ^^^^^^^^^^^^^^ help: replace with: `mins.is_multiple_of(60)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_is_multiple_of
+    = note: `#[warn(clippy::manual_is_multiple_of)]` on by default
+
+warning: the following explicit lifetimes could be elided: 'a
+   --> src/innertube.rs:695:16
+    |
+695 | fn find_header<'a>(v: &'a Value) -> Option<&'a Value> {
+    |                ^^      ^^                   ^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#needless_lifetimes
+    = note: `#[warn(clippy::needless_lifetimes)]` on by default
+help: elide the lifetimes
+    |
+695 - fn find_header<'a>(v: &'a Value) -> Option<&'a Value> {
+695 + fn find_header(v: &Value) -> Option<&Value> {
+    |
+
+warning: the following explicit lifetimes could be elided: 'a
+   --> src/innertube.rs:744:19
+    |
+744 | fn collect_albums<'a>(v: &'a Value, out: &mut Vec<PlaylistCard>) {
+    |                   ^^      ^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#needless_lifetimes
+help: elide the lifetimes
+    |
+744 - fn collect_albums<'a>(v: &'a Value, out: &mut Vec<PlaylistCard>) {
+744 + fn collect_albums(v: &Value, out: &mut Vec<PlaylistCard>) {
+    |
+
+warning: the following explicit lifetimes could be elided: 'a
+   --> src/innertube.rs:830:23
+    |
+830 | fn collect_artist_ids<'a>(v: &'a Value, name: &str, out: &mut Vec<(String, String)>) {
+    |                       ^^      ^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#needless_lifetimes
+help: elide the lifetimes
+    |
+830 - fn collect_artist_ids<'a>(v: &'a Value, name: &str, out: &mut Vec<(String, String)>) {
+830 + fn collect_artist_ids(v: &Value, name: &str, out: &mut Vec<(String, String)>) {
+    |
+
+warning: parameter is only used in recursion
+   --> src/innertube.rs:830:41
+    |
+830 | fn collect_artist_ids<'a>(v: &'a Value, name: &str, out: &mut Vec<(String, String)>) {
+    |                                         ^^^^ help: if this is intentional, prefix it with an underscore: `_name`
+    |
+note: parameter used here
+   --> src/innertube.rs:844:43
+    |
+844 |                 collect_artist_ids(child, name, out);
+    |                                           ^^^^
+...
+849 |                 collect_artist_ids(child, name, out);
+    |                                           ^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#only_used_in_recursion
+    = note: `#[warn(clippy::only_used_in_recursion)]` on by default
+
+warning: this `map_or` can be simplified
+    --> src/innertube.rs:1194:28
+     |
+1194 |                         if best.map_or(true, |(k, _)| key >= k) {
+     |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#unnecessary_map_or
+     = note: `#[warn(clippy::unnecessary_map_or)]` on by default
+help: use `is_none_or` instead
+     |
+1194 -                         if best.map_or(true, |(k, _)| key >= k) {
+1194 +                         if best.is_none_or(|(k, _)| key >= k) {
+     |
+
+warning: this `map_or` can be simplified
+    --> src/innertube.rs:1379:24
+     |
+1379 |           let boundary = after
+     |  ________________________^
+1380 | |             .chars()
+1381 | |             .next()
+1382 | |             .map_or(true, |c| !(c.is_alphanumeric() || c == '_'));
+     | |_________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#unnecessary_map_or
+help: use `is_none_or` instead
+     |
+1382 -             .map_or(true, |c| !(c.is_alphanumeric() || c == '_'));
+1382 +             .is_none_or(|c| !(c.is_alphanumeric() || c == '_'));
+     |
+
+warning: this `map_or` can be simplified
+    --> src/innertube.rs:1412:27
+     |
+1412 |               let prev_ok = lower[..i]
+     |  ___________________________^
+1413 | |                 .chars()
+1414 | |                 .last()
+1415 | |                 .map_or(true, |c| !(c.is_alphanumeric() || c == '_'));
+     | |_____________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#unnecessary_map_or
+help: use `is_none_or` instead
+     |
+1415 -                 .map_or(true, |c| !(c.is_alphanumeric() || c == '_'));
+1415 +                 .is_none_or(|c| !(c.is_alphanumeric() || c == '_'));
+     |
+
+warning: this `map_or` can be simplified
+    --> src/innertube.rs:1416:27
+     |
+1416 |               let next_ok = lower[j..]
+     |  ___________________________^
+1417 | |                 .chars()
+1418 | |                 .next()
+1419 | |                 .map_or(true, |c| !(c.is_alphanumeric() || c == '_'));
+     | |_____________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#unnecessary_map_or
+help: use `is_none_or` instead
+     |
+1419 -                 .map_or(true, |c| !(c.is_alphanumeric() || c == '_'));
+1419 +                 .is_none_or(|c| !(c.is_alphanumeric() || c == '_'));
+     |
+
+warning: this `map_or` can be simplified
+    --> src/innertube.rs:1524:12
+     |
+1524 |         if best.as_ref().map_or(true, |(s, _)| score < *s) {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#unnecessary_map_or
+help: use `is_none_or` instead
+     |
+1524 -         if best.as_ref().map_or(true, |(s, _)| score < *s) {
+1524 +         if best.as_ref().is_none_or(|(s, _)| score < *s) {
+     |
+
+warning: struct `NavHistory` has a public `len` method, but no `is_empty` method
+  --> src/nav.rs:71:5
+   |
+71 |     pub fn len(&self) -> usize {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#len_without_is_empty
+   = note: `#[warn(clippy::len_without_is_empty)]` on by default
+
+warning: field assignment outside of initializer for an instance created with Default::default()
+   --> src/builder.rs:385:9
+    |
+385 |         c.genre = Some(1); // Indie
+    |         ^^^^^^^^^^^^^^^^^^
+    |
+note: consider initializing the variable with `builder::Choices { genre: Some(1), lang: 0, ..Default::default() }` and removing relevant reassignments
+   --> src/builder.rs:384:9
+    |
+384 |         let mut c = Choices::default();
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#field_reassign_with_default
+    = note: `#[warn(clippy::field_reassign_with_default)]` on by default
+
+warning: field assignment outside of initializer for an instance created with Default::default()
+   --> src/builder.rs:391:9
+    |
+391 |         c2.mood = 1;
+    |         ^^^^^^^^^^^^
+    |
+note: consider initializing the variable with `builder::Choices { mood: 1, genre: Some(3), ..Default::default() }` and removing relevant reassignments
+   --> src/builder.rs:390:9
+    |
+390 |         let mut c2 = Choices::default();
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#field_reassign_with_default
+
+warning: field assignment outside of initializer for an instance created with Default::default()
+   --> src/builder.rs:396:9
+    |
+396 |         c3.mood = 2;
+    |         ^^^^^^^^^^^^
+    |
+note: consider initializing the variable with `builder::Choices { mood: 2, energy: 2, lang: 0, ..Default::default() }` and removing relevant reassignments
+   --> src/builder.rs:395:9
+    |
+395 |         let mut c3 = Choices::default();
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#field_reassign_with_default
+
+warning: field assignment outside of initializer for an instance created with Default::default()
+   --> src/builder.rs:408:9
+    |
+408 |         c2.era = 0; // 2010-an
+    |         ^^^^^^^^^^^
+    |
+note: consider initializing the variable with `builder::Choices { era: 0, ..Default::default() }` and removing relevant reassignments
+   --> src/builder.rs:407:9
+    |
+407 |         let mut c2 = Choices::default();
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#field_reassign_with_default
+
+warning: this `impl` can be derived
+  --> src/queue.rs:42:1
+   |
+42 | / impl Default for Repeat {
+43 | |     fn default() -> Self {
+44 | |         Repeat::Off
+45 | |     }
+46 | | }
+   | |_^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#derivable_impls
+   = note: `#[warn(clippy::derivable_impls)]` on by default
+help: replace the manual implementation with a derive attribute and mark the default variant
+   |
+ 5 + #[derive(Default)]
+ 6 | pub enum Repeat {
+ 7 ~     #[default]
+ 8 ~     Off,
+   |
+
+warning: field assignment outside of initializer for an instance created with Default::default()
+   --> src/builder.rs:479:9
+    |
+479 |         c2.seed = "sleep ambience 8 hours".into();
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: consider initializing the variable with `builder::Choices { seed: "sleep ambience 8 hours".into(), ..Default::default() }` and removing relevant reassignments
+   --> src/builder.rs:478:9
+    |
+478 |         let mut c2 = Choices::default();
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#field_reassign_with_default
+
+warning: field assignment outside of initializer for an instance created with Default::default()
+   --> src/builder.rs:497:9
+    |
+497 |         c.genre = Some(1);
+    |         ^^^^^^^^^^^^^^^^^^
+    |
+note: consider initializing the variable with `builder::Choices { genre: Some(1), ..Default::default() }` and removing relevant reassignments
+   --> src/builder.rs:496:9
+    |
+496 |         let mut c = Choices::default();
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#field_reassign_with_default
+
+warning: field assignment outside of initializer for an instance created with Default::default()
+   --> src/builder.rs:500:9
+    |
+500 |         c2.era = 0;
+    |         ^^^^^^^^^^^
+    |
+note: consider initializing the variable with `builder::Choices { era: 0, ..Default::default() }` and removing relevant reassignments
+   --> src/builder.rs:499:9
+    |
+499 |         let mut c2 = Choices::default();
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#field_reassign_with_default
+
+warning: very complex type used. Consider factoring parts into `type` definitions
+  --> src/range_reader.rs:38:14
+   |
+38 |     refresh: Option<Mutex<Box<dyn FnMut() -> Option<String> + Send>>>,
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#type_complexity
+   = note: `#[warn(clippy::type_complexity)]` on by default
+
+warning: this can be `std::io::Error::other(_)`
+   --> src/range_reader.rs:185:9
+    |
+185 |         io::Error::new(io::ErrorKind::Other, msg.to_string())
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#io_other_error
+    = note: `#[warn(clippy::io_other_error)]` on by default
+help: use `std::io::Error::other`
+    |
+185 -         io::Error::new(io::ErrorKind::Other, msg.to_string())
+185 +         io::Error::other(msg.to_string())
+    |
+
+warning: this can be `std::io::Error::other(_)`
+   --> src/range_reader.rs:190:5
+    |
+190 |     io::Error::new(io::ErrorKind::Other, e.to_string())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#io_other_error
+help: use `std::io::Error::other`
+    |
+190 -     io::Error::new(io::ErrorKind::Other, e.to_string())
+190 +     io::Error::other(e.to_string())
+    |
+
+warning: very complex type used. Consider factoring parts into `type` definitions
+   --> src/settings.rs:199:19
+    |
+199 |     let mut best: Option<((i32, i32, i32, i32), i64, i32, i32)> = None;
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#type_complexity
+
+warning: this `map_or` can be simplified
+   --> src/settings.rs:205:16
+    |
+205 |             if best.map_or(true, |(_, a, _, _)| area > a) {
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#unnecessary_map_or
+help: use `is_none_or` instead
+    |
+205 -             if best.map_or(true, |(_, a, _, _)| area > a) {
+205 +             if best.is_none_or(|(_, a, _, _)| area > a) {
+    |
+
+warning: doc list item without indentation
+   --> src/translate.rs:115:5
+    |
+115 | /// satu baris. Baris kosong tidak dikirim, posisinya dijaga.
+    |     ^
+    |
+    = help: if this is supposed to be its own paragraph, add a blank line
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#doc_lazy_continuation
+    = note: `#[warn(clippy::doc_lazy_continuation)]` on by default
+help: indent this line
+    |
+115 | ///   satu baris. Baris kosong tidak dikirim, posisinya dijaga.
+    |     ++
+
+warning: doc list item without indentation
+   --> src/lib.rs:154:5
+    |
+154 | /// Kembalian: (hidden, collapsed).
+    |     ^
+    |
+    = help: if this is supposed to be its own paragraph, add a blank line
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#doc_lazy_continuation
+help: indent this line
+    |
+154 | ///   Kembalian: (hidden, collapsed).
+    |     ++
+
+warning: very complex type used. Consider factoring parts into `type` definitions
+   --> src/lib.rs:208:38
+    |
+208 | pub fn nav_btn_rects(rail_w: f32) -> ((f32, f32, f32, f32), (f32, f32, f32, f32)) {
+    |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#type_complexity
+
+warning: doc list item without indentation
+   --> src/lib.rs:315:5
+    |
+315 | /// Kembalian piksel: (x, y, w, h).
+    |     ^
+    |
+    = help: if this is supposed to be its own paragraph, add a blank line
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#doc_lazy_continuation
+help: indent this line
+    |
+315 | ///   Kembalian piksel: (x, y, w, h).
+    |     ++
+
+warning: `oasis` (lib) generated 24 warnings (run `cargo clippy --fix --lib -p oasis -- ` to apply 15 suggestions)
+warning: unused import: `std::time::Duration`
+  --> src/bin/oasis-updater.rs:29:5
+   |
+29 | use std::time::Duration;
+   |     ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `K256` is never used
+  --> src/bin/oasis-updater.rs:36:7
+   |
+36 | const K256: [u32; 64] = [
+   |       ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `Sha256` is never constructed
+  --> src/bin/oasis-updater.rs:47:8
+   |
+47 | struct Sha256 {
+   |        ^^^^^^
+
+warning: associated items `new`, `process_block`, `update`, and `finalize` are never used
+   --> src/bin/oasis-updater.rs:55:8
+    |
+ 54 | impl Sha256 {
+    | ----------- associated items in this implementation
+ 55 |     fn new() -> Self {
+    |        ^^^
+...
+ 67 |     fn process_block(&mut self, block: &[u8]) {
+    |        ^^^^^^^^^^^^^
+...
+113 |     fn update(&mut self, mut data: &[u8]) {
+    |        ^^^^^^
+...
+138 |     fn finalize(mut self) -> [u8; 32] {
+    |        ^^^^^^^^
+
+warning: function `sha256_file` is never used
+   --> src/bin/oasis-updater.rs:169:4
+    |
+169 | fn sha256_file(path: &Path) -> std::io::Result<String> {
+    |    ^^^^^^^^^^^
+
+warning: function `json_str` is never used
+   --> src/bin/oasis-updater.rs:188:4
+    |
+188 | fn json_str(text: &str, key: &str) -> Option<String> {
+    |    ^^^^^^^^
+
+warning: function `json_u32` is never used
+   --> src/bin/oasis-updater.rs:217:4
+    |
+217 | fn json_u32(text: &str, key: &str) -> Option<u32> {
+    |    ^^^^^^^^
+
+warning: function `json_escape` is never used
+   --> src/bin/oasis-updater.rs:230:4
+    |
+230 | fn json_escape(s: &str) -> String {
+    |    ^^^^^^^^^^^
+
+warning: function `write_result` is never used
+   --> src/bin/oasis-updater.rs:245:4
+    |
+245 | fn write_result(dir: &Path, success: bool, version: &str, error: Option<&str>) {
+    |    ^^^^^^^^^^^^
+
+warning: function `default_pending_path` is never used
+   --> src/bin/oasis-updater.rs:257:4
+    |
+257 | fn default_pending_path() -> PathBuf {
+    |    ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `swap_file` is never used
+   --> src/bin/oasis-updater.rs:275:4
+    |
+275 | fn swap_file(target: &str, new_file: &str) -> Result<(), String> {
+    |    ^^^^^^^^^
+
+warning: function `json_escape` is never used
+   --> src/bin/oasis-updater.rs:230:4
+    |
+230 | fn json_escape(s: &str) -> String {
+    |    ^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `oasis` (bin "oasis-updater") generated 11 warnings (run `cargo clippy --fix --bin "oasis-updater" -p oasis -- ` to apply 1 suggestion)
+warning: `oasis` (bin "oasis-updater" test) generated 4 warnings (3 duplicates)
+warning: very complex type used. Consider factoring parts into `type` definitions
+   --> src/lib.rs:480:21
+    |
+480 |         let themes: [((f32, f32, f32), (f32, f32, f32), (f32, f32, f32)); 3] = [
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#type_complexity
+
+warning: variable does not need to be mutable
+   --> tests/core.rs:621:9
+    |
+621 |     let mut c = Choices::default();
+    |         ----^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `oasis` (lib test) generated 32 warnings (24 duplicates)
+warning: this assertion has a constant value
+   --> tests/core.rs:222:5
+    |
+222 |     assert!(oasis::range_reader::CHUNK_SIZE <= 256 * 1024);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider moving this into a const block: `const { assert!(..) }`
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#assertions_on_constants
+    = note: `#[warn(clippy::assertions_on_constants)]` on by default
+
+warning: field assignment outside of initializer for an instance created with Default::default()
+   --> tests/core.rs:595:5
+    |
+595 |     c.genre = Some(1);
+    |     ^^^^^^^^^^^^^^^^^^
+    |
+note: consider initializing the variable with `oasis::builder::Choices { genre: Some(1), lang: 0, ..Default::default() }` and removing relevant reassignments
+   --> tests/core.rs:594:5
+    |
+594 |     let mut c = Choices::default();
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#field_reassign_with_default
+    = note: `#[warn(clippy::field_reassign_with_default)]` on by default
+
+warning: equality checks against false can be replaced by a negation
+   --> tests/core.rs:866:13
+    |
+866 |     assert!(q.move_to(0, 0) == false, "pindah ke tempat sama = no-op");
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `!q.move_to(0, 0)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#bool_comparison
+    = note: `#[warn(clippy::bool_comparison)]` on by default
+
+warning: equality checks against false can be replaced by a negation
+   --> tests/core.rs:867:13
+    |
+867 |     assert!(q.move_to(0, 9) == false, "di luar jangkauan = no-op");
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `!q.move_to(0, 9)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#bool_comparison
+
+warning: `oasis` (test "core") generated 5 warnings (run `cargo clippy --fix --test "core" -p oasis -- ` to apply 3 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.52s
