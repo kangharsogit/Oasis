@@ -45,9 +45,19 @@ Verifikasi (tanpa install / tanpa root)
 - cargo test              : 138 passed, 3 ignored
 - cargo clippy (3 bin)    : 0 error
 
+POST-INSTALL (terverifikasi)
+----------------------------
+User memasang: sudo apt install ./oasis_0.1.47+port1_amd64.deb
+- dpkg -s oasis  : "Status: install ok installed", Version 0.1.47+port1
+- /usr/bin/oasis : ada, root:root, 6.760.560 byte
+- /usr/share/applications/id.bywan.oasis.desktop : ada
+- ikon hicolor 32/48/64/128/256 : ada
+- /usr/share/doc/oasis/copyright : ada
+- ldd binary (sebelum install, hasil ekstrak): semua shared lib resolved
+- gtk-launch id.bywan.oasis -> proses /usr/bin/oasis hidup, log bersih,
+  jendela tampil (header cari + player bar + slider volume) = LULUS.
+
 Batas jujur
 -----------
-- BELUM `dpkg -i` sungguhan (butuh root; simulasi apt yang dijalankan).
-- Uji visual dari paket terpasang belum (binary = sama dengan target/release
-  yang sudah dibangun; GUI debug sudah terbukti render di Fase 4).
 - Belum ada lintian; belum ada repo APT/penandatanganan paket.
+- Fitur GUI lanjutan (queue/lirik/Home) belum; MVP dulu.
