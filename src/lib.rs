@@ -10,6 +10,7 @@ pub mod lrclib;
 pub mod lrc;
 pub mod model;
 pub mod nav;
+pub mod platform;
 pub mod playback;
 pub mod queue;
 pub mod romanize;

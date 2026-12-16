@@ -1,0 +1,47 @@
+FASE 2 — TRAIT ABSTRAKSI PLATFORM
+=================================
+Tanggal: 2026-12-16 (sesudah Fase 1)
+File baru: src/platform.rs (+ pub mod platform di src/lib.rs)
+
+Trait (netral-platform, di lib)
+-------------------------------
+- MediaControls : set_now_playing(&NowPlaying), clear()
+- SecretStore   : protect/unprotect -> Result<Vec<u8>, String>
+- CoverDecoder  : decode(bytes, max_w, max_h) -> Option<DecodedCover>
+- LoginProvider : start(Sender<LoginEvent>)
+- Tray          : set_now_playing/show/hide
+
+Tipe bantu
+----------
+- NowPlaying (from_track), MediaCommand, DecodedCover (RGBA+dominant),
+  LoginEvent { Session, Failed, Cancelled }
+
+Stub aman (mod fallback, sebelum Fase 3)
+----------------------------------------
+- NoMediaControls / NoTray  : no-op
+- RejectingSecretStore      : Err (TIDAK mengarang sukses)
+- NoCoverDecoder            : None
+- UnavailableLogin          : LoginEvent::Failed
+- sample_now_playing()      : fixture uji
+
+Keputusan desain (jujur)
+------------------------
+- Trait ditaruh di LIB (netral). Impl Windows membungkus app/{smtc,cover,
+  login,flyout}.rs DITUNDA karena app/ ada di crate bin + target Windows
+  (mingw) tidak terpasang di host ini -> menulis blind berisiko merusak
+  build Windows. Windows tetap memakai jalur lamanya (tidak diubah).
+- Frontend Linux (Fase 4) mengonsumsi Box<dyn Trait>/Arc<dyn Trait>;
+  impl nyata di Fase 3.
+
+Hasil gerbang (Linux)
+---------------------
+cargo test     : 126 passed, 0 failed, 1 ignored
+                 81 lib (+5 platform) + 43 core + 2 updater
+cargo clippy   : 0 error
+Tes baru: now_playing_dari_track, trait_object_safe, stub_secret_store,
+          stub_cover_login_jujur, stub_media_tray_tidak_panic
+
+Batas jujur
+-----------
+Belum ada impl nyata (MPRIS/libsecret/image/login) — itu Fase 3.
+Windows build & adapter belum diverifikasi.
