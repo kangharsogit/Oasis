@@ -10,7 +10,8 @@
 //! langsung (vertical slice: cari -> stream -> putar -> MPRIS).
 
 use crate::engine::{Cmd, Engine};
-use crate::model::{Source, Track};
+use crate::model::{HomeSection, Source, Track};
+use crate::queue::Queue;
 use crate::platform::linux::cover::ImageCoverDecoder;
 use crate::platform::linux::login::CookiePasteLogin;
 use crate::platform::linux::media::MprisControls;
@@ -71,6 +72,9 @@ pub struct Frontend {
     media_cmd_rx: Option<Receiver<MediaCommand>>,
     visitor: Option<String>,
     current: Option<Track>,
+    queue: Queue,
+    /// `ended_seq` terakhir yang sudah ditangani (auto-advance).
+    last_ended: u64,
 }
 
 impl Frontend {
@@ -95,6 +99,8 @@ impl Frontend {
             media_cmd_rx,
             visitor: None,
             current: None,
+            queue: Queue::new(),
+            last_ended: 0,
         }
     }
 
@@ -120,6 +126,76 @@ impl Frontend {
         self.current = Some(track.clone());
         self.publish(PlaybackState::Playing);
         Ok(())
+    }
+
+    /// Pilih lagu ke-`idx` dari `tracks` sebagai antrean putar dan
+    /// jadikan lagu aktif (tanpa resolve jaringan; worker GUI yang
+    /// meresolve). Mengembalikan lagu aktif untuk diresolusi.
+    pub fn select(&mut self, tracks: Vec<Track>, idx: usize) -> Option<Track> {
+        self.queue.set(tracks, idx);
+        let track = self.queue.current().cloned();
+        if let Some(t) = &track {
+            self.current = Some(t.clone());
+            self.publish(PlaybackState::Playing);
+        }
+        track
+    }
+
+    /// Putar lagu aktif antrean secara sinkron (dipakai runner headless
+    /// dan jalur next/prev/auto). GUI memakai `select` + worker.
+    fn play_current(&mut self) -> Result<Option<Track>, String> {
+        let Some(track) = self.queue.current().cloned() else {
+            return Ok(None);
+        };
+        self.play_track(&track)?;
+        Ok(Some(track))
+    }
+
+    /// Set antrean tanpa memutar (untuk uji dan preload).
+    pub fn set_queue(&mut self, tracks: Vec<Track>, start: usize) {
+        self.queue.set(tracks, start);
+    }
+
+    /// Maju ke lagu berikutnya di antrean (manual next).
+    pub fn advance(&mut self) -> Option<Track> {
+        self.queue.advance(false).cloned()
+    }
+    /// Mundur ke lagu sebelumnya.
+    pub fn rewind(&mut self) -> Option<Track> {
+        self.queue.back().cloned()
+    }
+    pub fn queue_len(&self) -> usize {
+        self.queue.len()
+    }
+    pub fn current_track(&self) -> Option<&Track> {
+        self.current.as_ref()
+    }
+
+    /// Next sinkron (blocking resolve). MPRIS Next/Previous memakai ini
+    /// lewat `pump_media_commands`; GUI memakai tombol yang memanggil
+    /// `select`+worker.
+    pub fn next(&mut self) -> Result<Option<Track>, String> {
+        self.queue.advance(false);
+        self.play_current()
+    }
+    pub fn prev(&mut self) -> Result<Option<Track>, String> {
+        self.queue.back();
+        self.play_current()
+    }
+
+    /// Home rekomendasi (YouTube Music). Blocking; GUI memanggil di worker.
+    pub fn home(&mut self) -> Result<Vec<HomeSection>, String> {
+        crate::innertube::home()
+    }
+
+    /// Ambil lirik untuk satu lagu (LRCLIB). Blocking; GUI memanggil di worker.
+    pub fn fetch_lyrics_for(&self, track: &Track) -> Option<crate::lrclib::Lyrics> {
+        crate::lrclib::fetch_lyrics(
+            &track.title,
+            &track.artist,
+            &track.album,
+            track.duration_sec,
+        )
     }
 
     /// VisitorData terakhir (untuk worker yang meresolve stream sendiri).
@@ -165,21 +241,40 @@ impl Frontend {
         self.login.as_ref()
     }
 
-    /// Teruskan perintah tombol media OS yang masuk ke engine.
+    /// Teruskan perintah tombol media OS yang masuk. Next/Previous
+    /// menggerakkan antrean (bukan engine langsung).
     pub fn pump_media_commands(&mut self) {
         loop {
             let cmd = self.media_cmd_rx.as_ref().and_then(|rx| rx.try_recv().ok());
             let Some(cmd) = cmd else { break };
-            if let Some(c) = media_command_to_cmd(cmd) {
-                self.engine.send(c);
+            match cmd {
+                MediaCommand::Next => {
+                    let _ = self.next();
+                }
+                MediaCommand::Previous => {
+                    let _ = self.prev();
+                }
+                other => {
+                    if let Some(c) = media_command_to_cmd(other) {
+                        self.engine.send(c);
+                    }
+                }
             }
         }
     }
 
-    /// Satu langkah UI: serap perintah media + dorong status ke MPRIS.
-    /// Dipanggil dari tick UI (GTK) atau loop runner headless.
+    /// Satu langkah UI: serap perintah media, maju otomatis saat lagu
+    /// habis, dan dorong status ke MPRIS. Dipanggil dari tick UI (GTK)
+    /// atau loop runner headless.
     pub fn tick(&mut self) {
         self.pump_media_commands();
+        let s = self.engine.snapshot();
+        if s.ended_seq != self.last_ended {
+            self.last_ended = s.ended_seq;
+            // Lagu habis: maju otomatis (Repeat::One menahan lagu sama).
+            self.queue.advance(true);
+            let _ = self.play_current();
+        }
         let s = self.engine.snapshot();
         let started = self.current.is_some();
         let state =
@@ -238,6 +333,42 @@ mod tests {
             Cmd::PlayLocal(p) => assert_eq!(p, "/tmp/x.mp3"),
             _ => panic!("lokal harus PlayLocal"),
         }
+    }
+
+    fn local_track(name: &str) -> Track {
+        Track {
+            title: name.into(),
+            artist: "A".into(),
+            album: "B".into(),
+            duration_sec: 10.0,
+            cover_url: None,
+            source: Source::Local { path: format!("/tmp/{name}.mp3") },
+        }
+    }
+
+    #[test]
+    fn antrean_maju_mundur_tanpa_jaringan() {
+        let mut fe = Frontend::new();
+        fe.set_queue(
+            vec![local_track("a"), local_track("b"), local_track("c")],
+            0,
+        );
+        assert_eq!(fe.queue_len(), 3);
+        assert_eq!(fe.advance().unwrap().title, "b");
+        assert_eq!(fe.advance().unwrap().title, "c");
+        // ujung: manual next balik ke awal (repeat Off).
+        assert_eq!(fe.advance().unwrap().title, "a");
+        assert_eq!(fe.rewind().unwrap().title, "c");
+    }
+
+    #[test]
+    fn select_menyetel_lagu_aktif_dan_indeks() {
+        let mut fe = Frontend::new();
+        let t = fe
+            .select(vec![local_track("a"), local_track("b")], 1)
+            .unwrap();
+        assert_eq!(t.title, "b");
+        assert_eq!(fe.current_track().unwrap().title, "b");
     }
 
     #[test]

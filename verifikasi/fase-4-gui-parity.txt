@@ -1,0 +1,46 @@
+FASE 4 (lanjutan) — GUI PARITY: QUEUE, LIRIK, HOME
+==================================================
+Tanggal: 2026-12-17
+
+Frontend (src/linux/mod.rs)
+---------------------------
+- Field `queue: Queue` + `last_ended`.
+- select(tracks, idx): set antrean + lagu aktif (resolusi di worker GUI).
+- set_queue/advance/rewind/queue_len/current_track (murni, dites).
+- next()/prev(): gerakkan antrean lalu putar (blocking, untuk MPRIS).
+- pump_media_commands: MPRIS Next/Previous kini menggerakkan antrean.
+- tick(): auto-advance saat ended_seq berubah (Repeat::One menahan).
+- home(): rekomendasi innertube. fetch_lyrics_for(): LRCLIB.
+- Tes baru: antrean_maju_mundur_tanpa_jaringan, select_menyetel_lagu_aktif.
+
+GUI (src/bin/oasis-gui.rs)
+--------------------------
+- Header: tombol Home + SearchEntry.
+- Paned: kiri daftar (header seksi + baris lagu via row_map), kanan panel lirik.
+- Player bar: prev / play / next + volume.
+- Klik baris -> select (queue) + resolve stream & lirik di worker.
+- Lirik: tampil dari LRCLIB, baris aktif di-bold saat sinkron (ticker 150ms).
+- Home: seksi + lagu ditampilkan; klik memutar dalam konteks antrean view.
+
+PERBAIKAN CRASH
+---------------
+Panic "RefCell already mutably borrowed" di baris aktivasi (if let Some =
+fe.borrow_mut().select(...) menahan RefMut selama body -> spawn_play
+meminjam fe lagi). Di GTK callback panic tak bisa unwind -> abort.
+Fix: pisahkan borrow (`let selected = ...; if let Some(t)=selected`), dan
+ambil row_map dalam blok sendiri.
+
+Gerbang
+-------
+cargo build --features linux-gtk --bin oasis-gui : LULUS
+cargo test (default)                            : 140 passed, 3 ignored
+cargo clippy --features linux-gtk --bin oasis-gui: 0 error
+Uji visual: jendela tampil (Home, panel lirik, prev/play/next, volume),
+proses bertahan (log bersih).
+
+Batas
+-----
+- Klik baris setelah fix belum diemulasi otomatis (Wayland, tanpa input
+  simulator); perlu konfirmasi klik manual dari user.
+- auto-advance/next/prev masih resolve stream sinkron di tick (bisa
+  freeze singkat); kandidat pindah ke worker berikutnya.
