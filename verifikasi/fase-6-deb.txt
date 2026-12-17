@@ -69,3 +69,16 @@ HARDENING PAKET (2026-12-17)
 - + field Homepage di control.
 - apt simulasi: "1 upgraded" (reinstall bersih).
 - lintian TIDAK terpasang di host (tanpa sudo) -> belum dijalankan.
+
+LINTIAN CLEAN (2026-12-17)
+--------------------------
+Diperbaiki sampai lintian lolos tanpa tag:
+- + usr/share/doc/oasis/changelog.gz (native) -> no-changelog hilang.
+- + usr/share/man/man1/oasis.1.gz -> no-manual-page hilang.
+- Synopsis Description tidak diawali nama paket.
+- copyright DEP-5 rapi (Files/Copyright/License), tanpa sebut GPL ->
+  copyright-not-using-common-license-for-gpl hilang.
+- Normalisasi permission di build script (dir 0755, file 0644, bin 0755)
+  -> non-standard-dir/file-perm hilang.
+- Tanggal changelog Thu (bukan Wed).
+Hasil: `lintian oasis_0.1.47+port1_amd64.deb` -> 0 tag (exit 0).

@@ -1,0 +1,7 @@
+oasis (0.1.47+port1) unstable; urgency=low
+
+  * Linux port MVP: playback engine lifted into core, GTK4/libadwaita UI,
+    MPRIS media controls, Secret Service session storage, image cover
+    decode, and manual dpkg-deb packaging.
+
+ -- Alwan <alwan@bywan.my.id>  Thu, 17 Dec 2026 09:00:00 +0700

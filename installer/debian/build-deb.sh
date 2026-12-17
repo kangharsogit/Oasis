@@ -21,12 +21,15 @@ mkdir -p \
   "${ROOT}/usr/bin" \
   "${ROOT}/usr/share/applications" \
   "${ROOT}/usr/share/icons/hicolor" \
+  "${ROOT}/usr/share/man/man1" \
   "${ROOT}/usr/share/doc/${PKG}"
 
 install -m755 target/release/oasis-gui "${ROOT}/usr/bin/oasis"
 install -m644 installer/debian/id.bywan.oasis.desktop \
   "${ROOT}/usr/share/applications/id.bywan.oasis.desktop"
 install -m644 installer/debian/copyright "${ROOT}/usr/share/doc/${PKG}/copyright"
+gzip -9n -c installer/debian/changelog > "${ROOT}/usr/share/doc/${PKG}/changelog.gz"
+gzip -9n -c installer/debian/oasis.1 > "${ROOT}/usr/share/man/man1/oasis.1.gz"
 
 echo "== ikon .ico -> PNG hicolor =="
 python3 installer/debian/make-icon.py installer/oasis.ico \
@@ -46,11 +49,16 @@ Maintainer: ${MAINTAINER}
 Installed-Size: ${SIZE}
 Homepage: https://github.com/bywanOS/Oasis
 Depends: libc6, libgtk-4-1, libadwaita-1-0, libasound2t64, ca-certificates
-Description: Oasis — Open Audio Streaming & Internal Songs (Linux port)
- Pemutar musik desktop: YouTube Music lewat innertube + berkas lokal.
- Port Linux dari Oasis Windows: UI GTK4/libadwaita, kontrol media MPRIS,
- sesi login di Secret Service. TIDAK resmi; pakai pribadi.
+Description: desktop music player for YouTube Music and local files
+ Streams YouTube Music through the private innertube interface and plays
+ local audio files. Linux port with a GTK4/libadwaita UI, MPRIS media
+ controls, and Secret Service session storage. Unofficial; personal use.
 EOF
+
+# Normalisasi permission (hindari non-standard-dir/file-perm dari umask 002).
+find "${ROOT}" -type d -exec chmod 0755 {} +
+find "${ROOT}" -type f -exec chmod 0644 {} +
+chmod 0755 "${ROOT}/usr/bin/oasis"
 
 OUT="installer/debian/${PKG}_${VER}_${ARCH}.deb"
 rm -f "${OUT}"

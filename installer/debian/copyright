@@ -2,11 +2,12 @@ Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: Oasis
 Source: https://github.com/bywanOS/Oasis
 
-Copyright: bywanOS (Alwan)
+Files: *
+Copyright: 2026 bywanOS (Alwan)
 License: proprietary
  Repositori upstream TIDAK menyertakan berkas lisensi (all rights reserved).
  Paket .deb ini dibangun untuk pemakaian pribadi; redistribusi/publikasi
  memerlukan izin tertulis dari penulis.
-
-Catatan dependensi pihak ketiga: lihat CREDITS.md di repo upstream
-(MIT / Apache-2.0 / MPL-2.0 / GPL-3.0 dst).
+ .
+ Catatan dependensi pihak ketiga: lihat CREDITS.md di repo upstream untuk
+ atribusi masing-masing dependensi.
