@@ -1,0 +1,33 @@
+FASE 4 (lanjutan 2) — TICK NON-BLOCKING + MPRIS POSITION
+========================================================
+Tanggal: 2026-12-17
+
+Non-blocking tick
+-----------------
+- Frontend::tick_async() -> Option<Track>: serap perintah media, auto-advance
+  saat lagu habis, dorong status+posisi ke MPRIS, TANPA resolve jaringan.
+  Kembalian = lagu yang perlu diputar; GUI meresolve di worker.
+- Frontend::tick() = wrapper sinkron (headless/tes): tick_async + play_track.
+- drain_media(): MPRIS Next/Previous menggeser antrean (bukan engine) dan
+  mengembalikan lagu berikut, tanpa resolve.
+- Efek: auto-advance & MPRIS next/prev tidak lagi membekukan UI (stream
+  diresolve di worker oleh spawn_play GUI).
+
+MPRIS Position
+--------------
+- Trait MediaControls: + set_position(sec) (default no-op).
+- MprisControls: Update::Position -> Player::set_position(Time) (diam, tanpa
+  sinyal; tidak spam).
+- Frontend tick_async memanggil media.set_position(snapshot.pos_sec) tiap tick.
+- Bukti live: cargo test --lib mpris_position -- --ignored -> LULUS
+  (set_position(42.5) terbaca via properti MPRIS Position).
+
+Gerbang
+-------
+cargo test                          : 95 lib passed (+43 core, +2 bin), 4 ignored
+cargo build/clippy (linux-gtk gui)  : LULUS, 0 error
+
+Batas
+-----
+- Position diperbarui per tick (150ms) -> akurasi ~0.15s; cukup untuk UI.
+- next(); prev() sinkron masih ada untuk headless; GUI memakai jalur worker.

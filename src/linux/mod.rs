@@ -241,18 +241,26 @@ impl Frontend {
         self.login.as_ref()
     }
 
-    /// Teruskan perintah tombol media OS yang masuk. Next/Previous
-    /// menggerakkan antrean (bukan engine langsung).
-    pub fn pump_media_commands(&mut self) {
+    /// Serap perintah media OS. Next/Previous menggerakkan antrean dan
+    /// mengembalikan lagu yang harus diputar (TANPA resolve jaringan);
+    /// pemanggil yang meresolve (worker GUI / play sinkron headless).
+    fn drain_media(&mut self) -> Option<Track> {
+        let mut to_play = None;
         loop {
             let cmd = self.media_cmd_rx.as_ref().and_then(|rx| rx.try_recv().ok());
             let Some(cmd) = cmd else { break };
             match cmd {
                 MediaCommand::Next => {
-                    let _ = self.next();
+                    self.queue.advance(false);
+                    if let Some(t) = self.queue.current().cloned() {
+                        to_play = Some(t);
+                    }
                 }
                 MediaCommand::Previous => {
-                    let _ = self.prev();
+                    self.queue.back();
+                    if let Some(t) = self.queue.current().cloned() {
+                        to_play = Some(t);
+                    }
                 }
                 other => {
                     if let Some(c) = media_command_to_cmd(other) {
@@ -261,25 +269,37 @@ impl Frontend {
                 }
             }
         }
+        to_play
     }
 
-    /// Satu langkah UI: serap perintah media, maju otomatis saat lagu
-    /// habis, dan dorong status ke MPRIS. Dipanggil dari tick UI (GTK)
-    /// atau loop runner headless.
-    pub fn tick(&mut self) {
-        self.pump_media_commands();
+    /// Satu langkah UI TANPA jaringan: serap perintah media, maju otomatis
+    /// saat lagu habis, dorong status+posisi ke MPRIS. Kembalian = lagu yang
+    /// perlu diputar; caller meresolve di worker (GUI) agar tak beku.
+    pub fn tick_async(&mut self) -> Option<Track> {
+        let mut to_play = self.drain_media();
         let s = self.engine.snapshot();
         if s.ended_seq != self.last_ended {
             self.last_ended = s.ended_seq;
             // Lagu habis: maju otomatis (Repeat::One menahan lagu sama).
             self.queue.advance(true);
-            let _ = self.play_current();
+            if let Some(t) = self.queue.current().cloned() {
+                to_play = Some(t);
+            }
         }
         let s = self.engine.snapshot();
+        self.media.set_position(s.pos_sec);
         let started = self.current.is_some();
         let state =
             PlaybackState::from_engine(started, s.loaded, s.playing, s.error.is_some());
         self.publish(state);
+        to_play
+    }
+
+    /// Versi sinkron (runner headless/tes): resolve + putar langsung.
+    pub fn tick(&mut self) {
+        if let Some(t) = self.tick_async() {
+            let _ = self.play_track(&t);
+        }
     }
 
     fn publish(&self, state: PlaybackState) {

@@ -69,6 +69,10 @@ pub enum MediaCommand {
 pub trait MediaControls: Send + Sync {
     fn set_now_playing(&self, np: &NowPlaying);
     fn clear(&self);
+    /// Perbarui posisi putar (detik) untuk properti Position OS.
+    /// Default no-op (mis. stub). MPRIS memakai ini diam-diam tanpa
+    /// memancarkan sinyal (tidak spam).
+    fn set_position(&self, _sec: f64) {}
 }
 
 /// Enkripsi sesi login (cookie). Windows DPAPI; Linux libsecret.

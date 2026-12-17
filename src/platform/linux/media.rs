@@ -24,6 +24,7 @@ use std::sync::mpsc::Sender;
 enum Update {
     Set(NowPlaying),
     Clear,
+    Position(f64),
 }
 
 pub struct MprisControls {
@@ -36,6 +37,9 @@ impl MediaControls for MprisControls {
     }
     fn clear(&self) {
         let _ = self.updates.unbounded_send(Update::Clear);
+    }
+    fn set_position(&self, sec: f64) {
+        let _ = self.updates.unbounded_send(Update::Position(sec));
     }
 }
 
@@ -127,6 +131,10 @@ async fn apply(player: &Player, update: Update) {
         Update::Clear => {
             let _ = player.set_playback_status(PlaybackStatus::Stopped).await;
             let _ = player.set_metadata(Metadata::new()).await;
+            player.set_position(Time::ZERO);
+        }
+        Update::Position(sec) => {
+            player.set_position(Time::from_micros((sec.max(0.0) * 1_000_000.0) as i64));
         }
         Update::Set(np) => {
             let status = match np.state {
@@ -191,6 +199,30 @@ mod tests {
         assert_eq!(status, "Playing");
         c.clear();
         drop(cmd_rx);
+    }
+
+    /// Bukti Position ikut diperbarui (set_position -> properti MPRIS).
+    #[test]
+    #[ignore]
+    fn mpris_position_diperbarui() {
+        use futures::executor::block_on;
+        use mpris_server::zbus;
+        use std::time::Duration;
+        let (tx, _rx) = std::sync::mpsc::channel();
+        let c = MprisControls::spawn(tx).expect("spawn");
+        c.set_now_playing(&np(PlaybackState::Playing));
+        c.set_position(42.5);
+        std::thread::sleep(Duration::from_millis(500));
+        let conn = block_on(zbus::Connection::session()).expect("bus");
+        let proxy = block_on(zbus::Proxy::new(
+            &conn,
+            "org.mpris.MediaPlayer2.oasis",
+            "/org/mpris/MediaPlayer2",
+            "org.mpris.MediaPlayer2.Player",
+        ))
+        .expect("proxy");
+        let pos: i64 = block_on(proxy.get_property("Position")).expect("pos");
+        assert!((pos as f64 / 1_000_000.0 - 42.5).abs() < 1.0, "pos={pos}");
     }
 
     #[test]

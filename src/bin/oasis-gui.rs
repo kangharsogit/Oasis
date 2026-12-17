@@ -372,6 +372,7 @@ mod gui {
             let lyr_lines = lyr_lines.clone();
             let lyr_synced = lyr_synced.clone();
             let lyr_active = lyr_active.clone();
+            let spawn_play = spawn_play.clone();
             gtk::glib::timeout_add_local(Duration::from_millis(150), move || {
                 // Hasil pencarian.
                 while let Ok(res) = search_rx.try_recv() {
@@ -430,8 +431,12 @@ mod gui {
                     now_lbl.set_text(&format!("Gagal memutar: {e}"));
                 }
 
-                // Tick engine (auto-advance, MPRIS) + status posisi.
-                fe.borrow_mut().tick();
+                // Tick engine non-blocking; resolve lagu baru di worker.
+                let next = fe.borrow_mut().tick_async();
+                if let Some(t) = next {
+                    let _ = fe.borrow_mut().set_current(t.clone());
+                    spawn_play(t);
+                }
                 let s = fe.borrow().engine.snapshot();
                 let base = now_base.borrow().clone();
                 if !base.is_empty() {
