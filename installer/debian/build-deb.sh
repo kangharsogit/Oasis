@@ -32,6 +32,9 @@ echo "== ikon .ico -> PNG hicolor =="
 python3 installer/debian/make-icon.py installer/oasis.ico \
   "${ROOT}/usr/share/icons/hicolor"
 
+# md5sums untuk semua berkas data (jalur relatif thd root paket).
+( cd "${ROOT}" && find usr -type f -print0 | sort -z | xargs -0 md5sum > DEBIAN/md5sums )
+
 SIZE="$(du -sk "${ROOT}" | cut -f1)"
 cat > "${ROOT}/DEBIAN/control" <<EOF
 Package: ${PKG}
@@ -41,6 +44,7 @@ Priority: optional
 Architecture: ${ARCH}
 Maintainer: ${MAINTAINER}
 Installed-Size: ${SIZE}
+Homepage: https://github.com/bywanOS/Oasis
 Depends: libc6, libgtk-4-1, libadwaita-1-0, libasound2t64, ca-certificates
 Description: Oasis — Open Audio Streaming & Internal Songs (Linux port)
  Pemutar musik desktop: YouTube Music lewat innertube + berkas lokal.

@@ -61,3 +61,11 @@ Batas jujur
 -----------
 - Belum ada lintian; belum ada repo APT/penandatanganan paket.
 - Fitur GUI lanjutan (queue/lirik/Home) belum; MVP dulu.
+
+HARDENING PAKET (2026-12-17)
+----------------------------
+- + DEBIAN/md5sums (semua berkas data; md5sum -c = semua OK). Menutup
+  peringatan umum lintian "no-md5sums-control-file".
+- + field Homepage di control.
+- apt simulasi: "1 upgraded" (reinstall bersih).
+- lintian TIDAK terpasang di host (tanpa sudo) -> belum dijalankan.
